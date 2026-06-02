@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dinosaur Personality Test</title>
+  <style>
+    :root {
+      --ink: #201b18;
+      --muted: #6d6259;
+      --paper: #fff8e8;
+      --panel: #fffdf5;
+      --line: #2b2622;
+      --fern: #2f7a5a;
+      --amber: #e7a62f;
+      --coral: #d75848;
+      --sky: #64a7b0;
+      --shadow: rgba(31, 26, 21, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background:
+        linear-gradient(90deg, rgba(32, 27, 24, 0.05) 1px, transparent 1px),
+        linear-gradient(rgba(32, 27, 24, 0.05) 1px, transparent 1px),
+        radial-gradient(circle at 20% 10%, rgba(231, 166, 47, 0.38), transparent 32%),
+        radial-gradient(circle at 82% 18%, rgba(100, 167, 176, 0.34), transparent 30%),
+        linear-gradient(135deg, #fff4cc 0%, #f4f0d7 45%, #e7f1df 100%);
+      background-size: 42px 42px, 42px 42px, auto, auto, auto;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .page {
+      width: min(960px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shell {
+      width: min(760px, 100%);
+      background: var(--panel);
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 10px 10px 0 var(--shadow);
+      overflow: hidden;
+    }
+
+    .top-strip {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: #fffdf5;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--fern),
+        var(--fern) 12px,
+        #27694d 12px,
+        #27694d 24px
+      );
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .content {
+      padding: clamp(22px, 5vw, 42px);
+    }
+
+    .eyebrow {
+      width: fit-content;
+      margin: 0 0 14px;
+      padding: 6px 10px;
+      border: 2px solid var(--line);
+      background: var(--amber);
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      max-width: 11ch;
+    }
+
+    h2 {
+      font-size: clamp(1.65rem, 4.8vw, 2.75rem);
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 1.05rem;
+    }
+
+    .language-grid,
+    .answer-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .language-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .choice,
+    .primary,
+    .secondary {
+      min-height: 48px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(32, 27, 24, 0.16);
+      transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+    }
+
+    .choice:hover,
+    .primary:hover,
+    .secondary:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(32, 27, 24, 0.16);
+    }
+
+    .choice {
+      width: 100%;
+      padding: 16px;
+      background: #fff7d8;
+      text-align: left;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .choice.selected {
+      background: #a7d8c1;
+      outline: 3px solid rgba(47, 122, 90, 0.25);
+    }
+
+    .primary,
+    .secondary {
+      padding: 12px 18px;
+      font-weight: 900;
+    }
+
+    .primary {
+      background: var(--coral);
+      color: white;
+    }
+
+    .primary:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+      box-shadow: 4px 4px 0 rgba(32, 27, 24, 0.16);
+    }
+
+    .secondary {
+      background: #f5e2a6;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .meter {
+      flex: 1;
+      height: 14px;
+      overflow: hidden;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      background: #f4e6bd;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--fern), var(--sky), var(--amber));
+      transition: width 220ms ease;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .result-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .result-image {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      background: #eedca4;
+      box-shadow: 6px 6px 0 rgba(32, 27, 24, 0.16);
+    }
+
+    .image-credit {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .image-credit a {
+      color: var(--fern);
+      font-weight: 800;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tag-list li {
+      padding: 7px 10px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      background: #e5f1d5;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    .compat {
+      margin-top: 18px;
+      padding: 16px;
+      border: 2px dashed var(--line);
+      border-radius: 8px;
+      background: #fff1c8;
+    }
+
+    .compat strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        padding: 14px;
+        align-items: flex-start;
+      }
+
+      .shell {
+        box-shadow: 6px 6px 0 var(--shadow);
+      }
+
+      .language-grid,
+      .result-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .top-strip,
+      .progress-row,
+      .button-row {
+        flex-wrap: wrap;
+      }
+
+      .button-row button {
+        flex: 1 1 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="shell" aria-live="polite">
+      <div class="top-strip">
+        <span id="bannerLabel">Dinosaurs are finally judging your personality</span>
+      </div>
+
+      <div id="languageScreen" class="content">
+        <p class="eyebrow">Dino Lab</p>
+        <h1>Dinosaur Personality Test</h1>
+        <p>You've spent your whole life being human. Time to find out which dinosaur you really are.</p>
+        <p>Pick a language, answer eight party-friendly questions, and discover which prehistoric icon is running your social battery.</p>
+        <div class="language-grid">
+          <button class="primary" type="button" data-lang="en">English</button>
+          <button class="primary" type="button" data-lang="ko">한국어</button>
+        </div>
+      </div>
+
+      <div id="quizScreen" class="content hidden">
+        <div class="progress-row">
+          <span id="progressText"></span>
+          <div class="meter" aria-hidden="true">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+        </div>
+        <p id="quizEyebrow" class="eyebrow"></p>
+        <h2 id="questionText"></h2>
+        <div id="answers" class="answer-grid"></div>
+        <div class="button-row">
+          <button id="backButton" class="secondary" type="button"></button>
+          <button id="nextButton" class="primary" type="button" disabled></button>
+        </div>
+      </div>
+
+      <div id="resultScreen" class="content hidden">
+        <div class="result-layout">
+          <div>
+            <p id="resultEyebrow" class="eyebrow"></p>
+            <h2 id="resultTitle"></h2>
+            <p id="resultSubtitle"></p>
+            <ul id="adjectives" class="tag-list"></ul>
+            <p id="description"></p>
+            <div class="compat">
+              <strong id="compatTitle"></strong>
+              <span id="compatReason"></span>
+            </div>
+            <div class="button-row">
+              <button id="restartButton" class="primary" type="button"></button>
+            </div>
+          </div>
+          <div>
+            <img id="resultImage" class="result-image" src="" alt="" />
+            <small id="imageCredit" class="image-credit"></small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DINO_ORDER = [
+      "spinosaurus",
+      "velociraptor",
+      "brachiosaurus",
+      "trex",
+      "diplodocus",
+      "triceratops",
+      "therizinosaurus",
+      "parasaurolophus",
+      "pachycephalosaurus",
+      "plesiosaurus"
+    ];
+
+    const appText = {
+      en: {
+        banner: "Dinosaurs are finally judging your personality",
+        quizLabel: "Field Notes",
+        resultLabel: "Official Lab Result",
+        progress: (current, total) => `Question ${current} of ${total}`,
+        next: "Next",
+        back: "Back",
+        seeResult: "See My Result",
+        restart: "Restart",
+        mostCompatible: "Most compatible with:",
+        whyItWorks: "Why it works:"
+      },
+      ko: {
+        banner: "공룡들이 드디어 당신의 성격을 심사합니다",
+        quizLabel: "현장 기록",
+        resultLabel: "공식 연구 결과",
+        progress: (current, total) => `문항 ${current} / ${total}`,
+        next: "다음",
+        back: "이전",
+        seeResult: "결과 보기",
+        restart: "다시 하기",
+        mostCompatible: "가장 잘 맞는 타입:",
+        whyItWorks: "잘 맞는 이유:"
+      }
+    };
+
+    const dinosaurs = {
+      spinosaurus: {
+        name: "Spinosaurus",
+        koreanName: "스피노사우루스",
+        archetype: { en: "Explorer", ko: "탐험가" },
+        adjectives: {
+          en: ["Independent", "Adventurous", "Unconventional"],
+          ko: ["독립적인", "모험적인", "틀에 얽매이지 않는"]
+        },
+        description: {
+          en: "You like exploring your own path, especially when everyone else is following the map. You are curious about unusual things and do not mind standing a little outside the crowd.",
+          ko: "당신은 모두가 정해진 길을 갈 때도 자기만의 길을 찾아보는 타입입니다. 낯선 것에 호기심이 많고, 무리에 딱 맞춰야 한다는 생각에 크게 흔들리지 않습니다."
+        },
+        compatible: "velociraptor",
+        compatibility: {
+          en: "Your offbeat curiosity pairs well with their quick strategy. You find the strange door, they figure out how to open it.",
+          ko: "당신의 엉뚱한 호기심은 상대의 빠른 전략과 잘 맞습니다. 당신이 이상한 문을 발견하면, 그들은 여는 방법을 찾아냅니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Spinosaurus%20Skeleton%20Cast%20at%20the%20National%20Geographic%20Museum.jpg",
+        imageCredit: {
+          text: "Image: Ryan Somma, CC BY 2.0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Spinosaurus_Skeleton_Cast_at_the_National_Geographic_Museum.jpg"
+        }
+      },
+      velociraptor: {
+        name: "Velociraptor",
+        koreanName: "벨로키랍토르",
+        archetype: { en: "Strategist", ko: "전략가" },
+        adjectives: {
+          en: ["Strategic", "Competitive", "Energetic"],
+          ko: ["전략적인", "승부욕 있는", "에너지 넘치는"]
+        },
+        description: {
+          en: "You think fast, read the room quickly, and enjoy a challenge with a scoreboard attached. Sitting still while things happen is not really your brand.",
+          ko: "당신은 판단이 빠르고 분위기를 금방 읽는 타입입니다. 도전과 승부를 즐기며, 가만히 지켜보기보다는 직접 움직이는 쪽에 가깝습니다."
+        },
+        compatible: "spinosaurus",
+        compatibility: {
+          en: "Their adventurous instincts give your plans somewhere exciting to go. Together, you are a suspiciously effective expedition team.",
+          ko: "상대의 모험심은 당신의 계획에 흥미로운 목적지를 만들어 줍니다. 함께 있으면 꽤 강력한 탐험 팀이 됩니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Velociraptor.jpg",
+        imageCredit: {
+          text: "Image: Jaime A. Headden, CC BY 3.0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Velociraptor.jpg"
+        }
+      },
+      brachiosaurus: {
+        name: "Brachiosaurus",
+        koreanName: "브라키오사우루스",
+        archetype: { en: "Caregiver", ko: "돌봄형" },
+        adjectives: {
+          en: ["Gentle", "Optimistic", "Patient"],
+          ko: ["다정한", "긍정적인", "인내심 있는"]
+        },
+        description: {
+          en: "You make people feel comfortable without making a production out of it. You see the good first, keep the mood steady, and somehow remember who needed water.",
+          ko: "당신은 사람들을 편안하게 만드는 부드러운 타입입니다. 좋은 면을 먼저 보고, 분위기를 안정시키며, 누가 물이 필요했는지도 은근히 기억합니다."
+        },
+        compatible: "triceratops",
+        compatibility: {
+          en: "Your warmth and their loyalty create a very sturdy emotional base camp. People relax because both of you mean what you say.",
+          ko: "당신의 따뜻함과 상대의 의리는 든든한 마음의 베이스캠프를 만듭니다. 두 사람 모두 말과 행동에 진심이 있기 때문입니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ord%20brachiosaurus.jpg",
+        imageCredit: {
+          text: "Image: Aleksomber, CC BY-SA 4.0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Ord_brachiosaurus.jpg"
+        }
+      },
+      trex: {
+        name: "Tyrannosaurus Rex",
+        koreanName: "티라노사우루스 렉스",
+        archetype: { en: "Leader", ko: "리더" },
+        adjectives: {
+          en: ["Confident", "Bold", "Charismatic"],
+          ko: ["자신감 있는", "대담한", "카리스마 있는"]
+        },
+        description: {
+          en: "You have presence, momentum, and a surprising ability to make people look up from their phones. When something needs direction, you are already pointing.",
+          ko: "당신은 존재감이 강하고 먼저 움직이는 타입입니다. 방향이 필요할 때 망설이기보다 분위기를 잡고 앞으로 나아갑니다."
+        },
+        compatible: "plesiosaurus",
+        compatibility: {
+          en: "Your bold energy pairs well with their calm observation. You move first, they see what others miss.",
+          ko: "당신의 대담한 에너지는 상대의 차분한 관찰력과 균형을 이룹니다. 당신이 먼저 움직이면, 그들은 남들이 놓친 것을 봅니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Tyrannosaurus%20Rex.JPG",
+        imageCredit: {
+          text: "Image: César Dennis Méndez Peñuela, CC BY-SA 3.0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Tyrannosaurus_Rex.JPG"
+        }
+      },
+      diplodocus: {
+        name: "Diplodocus",
+        koreanName: "디플로도쿠스",
+        archetype: { en: "Peacemaker", ko: "평화주의자" },
+        adjectives: {
+          en: ["Relaxed", "Peaceful", "Adaptable"],
+          ko: ["여유로운", "평화로운", "적응력 있는"]
+        },
+        description: {
+          en: "You do not sweat the small stuff, and people can feel it. You go with the flow, lower the drama level, and somehow make chaos seem optional.",
+          ko: "당신은 사소한 일에 쉽게 흔들리지 않는 타입입니다. 흐름에 맞춰 움직이고, 불필요한 긴장을 낮추며, 복잡한 상황도 조금 가볍게 만듭니다."
+        },
+        compatible: "parasaurolophus",
+        compatibility: {
+          en: "Their social sparkle gets things moving, while your calm keeps the party from overheating. It is a good rhythm.",
+          ko: "상대의 사교적인 활기는 분위기를 띄우고, 당신의 여유는 과열을 막아 줍니다. 꽤 좋은 리듬입니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/WLA%20hmns%20Diplodocus.jpg",
+        imageCredit: {
+          text: "Image: Andy Tang, CC BY 2.5, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:WLA_hmns_Diplodocus.jpg"
+        }
+      },
+      triceratops: {
+        name: "Triceratops",
+        koreanName: "트리케라톱스",
+        archetype: { en: "Protector", ko: "보호자" },
+        adjectives: {
+          en: ["Loyal", "Protective", "Determined"],
+          ko: ["의리 있는", "보호적인", "단단한"]
+        },
+        description: {
+          en: "You stand up for your people, keep promises, and prefer plans that do not collapse after one dramatic group chat message.",
+          ko: "당신은 자기 사람을 쉽게 저버리지 않는 든든한 타입입니다. 약속을 중요하게 생각하고, 안정감과 신뢰를 크게 여깁니다."
+        },
+        compatible: "brachiosaurus",
+        compatibility: {
+          en: "Their gentleness softens your strong edges, and your steadiness protects their open heart. Very wholesome, very reliable.",
+          ko: "상대의 다정함은 당신의 단단함을 부드럽게 해 주고, 당신의 안정감은 상대의 열린 마음을 지켜 줍니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Triceratops%20dino.jpg",
+        imageCredit: {
+          text: "Image: J.M. Luijt, CC BY-SA 2.5 NL, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Triceratops_dino.jpg"
+        }
+      },
+      therizinosaurus: {
+        name: "Therizinosaurus",
+        koreanName: "테리지노사우루스",
+        archetype: { en: "Artist", ko: "아티스트" },
+        adjectives: {
+          en: ["Creative", "Eccentric", "Sensitive"],
+          ko: ["창의적인", "독특한", "섬세한"]
+        },
+        description: {
+          en: "You see the world at a slightly different angle, which is exactly the point. You care about expression, mood, and tiny details other people walk past.",
+          ko: "당신은 세상을 조금 다른 각도로 보는 타입입니다. 표현, 감각, 분위기에 예민하고, 남들이 지나치는 작은 디테일을 잘 알아차립니다."
+        },
+        compatible: "diplodocus",
+        compatibility: {
+          en: "Their relaxed energy gives your creativity room to breathe. You bring the weird magic, they keep it pleasantly grounded.",
+          ko: "상대의 여유로운 에너지는 당신의 창의력이 숨 쉴 공간을 줍니다. 당신이 독특한 매력을 더하면, 그들은 편안하게 중심을 잡아 줍니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Therizinosaurus.png",
+        imageCredit: {
+          text: "Image: Mariolanzas, CC BY-SA 4.0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Therizinosaurus.png"
+        }
+      },
+      parasaurolophus: {
+        name: "Parasaurolophus",
+        koreanName: "파라사우롤로푸스",
+        archetype: { en: "Social Butterfly", ko: "사교형" },
+        adjectives: {
+          en: ["Social", "Friendly", "Enthusiastic"],
+          ko: ["사교적인", "친근한", "활기찬"]
+        },
+        description: {
+          en: "You make conversation feel easy and laughter feel contagious. A room gets more alive when you decide it is time to join in.",
+          ko: "당신은 사람들과 쉽게 어울리는 밝은 타입입니다. 대화를 편하게 만들고, 웃음을 좋아하며, 모임에 생기를 불어넣습니다."
+        },
+        compatible: "pachycephalosaurus",
+        compatibility: {
+          en: "Your charm opens the door, and their fearless passion keeps the room buzzing. Nobody is bored for long.",
+          ko: "당신의 친근함은 문을 열고, 상대의 열정은 분위기를 계속 살아 있게 만듭니다. 함께 있으면 지루할 틈이 적습니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Parasaurolophus%20%28%D0%9F%D0%B0%D1%80%D0%B0%D0%B7%D0%B0%D1%83%D1%80%D0%BE%D0%BB%D0%BE%D1%84%29%20-%20panoramio.jpg",
+        imageCredit: {
+          text: "Image: Valery Ded, CC BY 3.0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Parasaurolophus_(%D0%9F%D0%B0%D1%80%D0%B0%D0%B7%D0%B0%D1%83%D1%80%D0%BE%D0%BB%D0%BE%D1%84)_-_panoramio.jpg"
+        }
+      },
+      pachycephalosaurus: {
+        name: "Pachycephalosaurus",
+        koreanName: "파키케팔로사우루스",
+        archetype: { en: "Challenger", ko: "도전자" },
+        adjectives: {
+          en: ["Competitive", "Passionate", "Courageous"],
+          ko: ["승부욕 있는", "열정적인", "용감한"]
+        },
+        description: {
+          en: "You have opinions, momentum, and a talent for turning a casual game into a legendary rematch. When you believe in something, you show up loudly.",
+          ko: "당신은 자기 의견이 분명하고 쉽게 물러서지 않는 타입입니다. 스스로를 증명하는 상황에서 에너지가 나고, 믿는 것을 위해 부딪힐 줄 압니다."
+        },
+        compatible: "parasaurolophus",
+        compatibility: {
+          en: "Their friendliness keeps things fun while your fire keeps things exciting. You bring the challenge; they bring the cheers.",
+          ko: "상대의 친근함은 분위기를 즐겁게 만들고, 당신의 열정은 상황을 흥미롭게 만듭니다. 당신이 도전을 가져오면, 그들은 응원을 가져옵니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/AMNH%201696%20Pachycephalosaurus.jpg",
+        imageCredit: {
+          text: "Image: Skye McDavid, CC BY-SA 4.0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:AMNH_1696_Pachycephalosaurus.jpg"
+        }
+      },
+      plesiosaurus: {
+        name: "Plesiosaurus",
+        koreanName: "플레시오사우루스",
+        archetype: { en: "Wise Observer", ko: "지혜로운 관찰자" },
+        adjectives: {
+          en: ["Thoughtful", "Calm", "Observant"],
+          ko: ["사려 깊은", "차분한", "관찰력 있는"]
+        },
+        description: {
+          en: "You listen well, notice emotional weather, and avoid sprinting into decisions just because everyone else got loud. Quietly, you catch a lot.",
+          ko: "당신은 잘 듣고, 감정의 흐름을 읽으며, 급하게 판단하지 않는 타입입니다. 조용히 보고 있지만 많은 것을 놓치지 않습니다."
+        },
+        compatible: "trex",
+        compatibility: {
+          en: "Their confidence gives your insight a stage, and your calm helps their power land well. A very capable duo.",
+          ko: "상대의 자신감은 당신의 통찰이 드러날 무대를 만들고, 당신의 차분함은 상대의 힘이 더 잘 전달되도록 돕습니다."
+        },
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Plesiosaurus%20%2810436495084%29.jpg",
+        imageCredit: {
+          text: "Image: Gary Todd, CC0, via Wikimedia Commons",
+          url: "https://commons.wikimedia.org/wiki/File:Plesiosaurus_(10436495084).jpg"
+        }
+      }
+    };
+
+    const questions = [
+      {
+        text: {
+          en: "You walk into a party where you barely know anyone. What do you do first?",
+          ko: "거의 모르는 사람들이 있는 파티에 들어왔습니다. 가장 먼저 무엇을 하나요?"
+        },
+        answers: [
+          { text: { en: "Find the snack table and read the room.", ko: "간식 테이블 근처에서 분위기를 먼저 살핀다." }, points: { plesiosaurus: 2, diplodocus: 1 } },
+          { text: { en: "Talk to the most interesting-looking person.", ko: "제일 흥미로워 보이는 사람에게 말을 건다." }, points: { spinosaurus: 2, parasaurolophus: 1 } },
+          { text: { en: "Join the loudest group like you were invited by destiny.", ko: "가장 신나는 무리에 자연스럽게 합류한다." }, points: { parasaurolophus: 2, trex: 1 } },
+          { text: { en: "Stick near a friend until you warm up.", ko: "친구 옆에 있다가 천천히 적응한다." }, points: { brachiosaurus: 2, triceratops: 1 } }
+        ]
+      },
+      {
+        text: {
+          en: "A group game starts. What role do you accidentally become?",
+          ko: "단체 게임이 시작됐습니다. 당신은 어느새 어떤 역할이 되어 있나요?"
+        },
+        answers: [
+          { text: { en: "The rules lawyer with a charmingly intense face.", ko: "룰을 정확히 챙기는 진지한 담당자." }, points: { triceratops: 2, velociraptor: 1 } },
+          { text: { en: "The person making it fun even when losing.", ko: "지고 있어도 분위기를 살리는 사람." }, points: { diplodocus: 2, parasaurolophus: 1 } },
+          { text: { en: "The one quietly planning three moves ahead.", ko: "조용히 세 수 앞을 계산하는 사람." }, points: { velociraptor: 2, plesiosaurus: 1 } },
+          { text: { en: "The dramatic captain who rallies the table.", ko: "팀을 몰아붙이는 열정적인 주장." }, points: { trex: 2, pachycephalosaurus: 1 } }
+        ]
+      },
+      {
+        text: {
+          en: "Your friend says, 'Choose the music.' What do you pick?",
+          ko: "친구가 '음악 좀 골라 줘'라고 합니다. 무엇을 트나요?"
+        },
+        answers: [
+          { text: { en: "A playlist nobody expected but everyone remembers.", ko: "아무도 예상 못 했지만 오래 기억될 플레이리스트." }, points: { therizinosaurus: 2, spinosaurus: 1 } },
+          { text: { en: "The crowd-pleasers. People need to dance.", ko: "다 같이 아는 신나는 곡. 춤은 중요하다." }, points: { parasaurolophus: 2, pachycephalosaurus: 1 } },
+          { text: { en: "Something chill enough that nobody complains.", ko: "누구도 크게 불평하지 않을 편안한 음악." }, points: { diplodocus: 2, brachiosaurus: 1 } },
+          { text: { en: "A perfect sequence with emotional architecture.", ko: "감정선까지 계산된 완벽한 순서." }, points: { plesiosaurus: 2, therizinosaurus: 1 } }
+        ]
+      },
+      {
+        text: {
+          en: "Someone suggests a spontaneous midnight adventure. Your answer?",
+          ko: "누군가 갑자기 자정의 즉흥 모험을 제안합니다. 당신의 대답은?"
+        },
+        answers: [
+          { text: { en: "Yes. I have questions, but yes.", ko: "좋아. 궁금한 건 많지만 일단 좋아." }, points: { spinosaurus: 2, pachycephalosaurus: 1 } },
+          { text: { en: "Only if we know where everyone is going.", ko: "모두 어디로 가는지 확실하면 간다." }, points: { triceratops: 2, brachiosaurus: 1 } },
+          { text: { en: "Give me three minutes to optimize the route.", ko: "동선 최적화할 시간 3분만 줘." }, points: { velociraptor: 2, trex: 1 } },
+          { text: { en: "I will go if the vibe stays low-chaos.", ko: "너무 정신없지만 않으면 같이 간다." }, points: { diplodocus: 2, plesiosaurus: 1 } }
+        ]
+      },
+      {
+        text: {
+          en: "A minor disaster happens: the cake falls sideways. What do you do?",
+          ko: "작은 사고가 났습니다. 케이크가 옆으로 쓰러졌어요. 당신은?"
+        },
+        answers: [
+          { text: { en: "Turn it into a bit and save the mood.", ko: "농담으로 분위기를 살리고 수습한다." }, points: { parasaurolophus: 2, diplodocus: 1 } },
+          { text: { en: "Start assigning rescue tasks immediately.", ko: "즉시 수습 역할을 나눠 준다." }, points: { trex: 2, triceratops: 1 } },
+          { text: { en: "Make it look intentional with creative plating.", ko: "창의적인 장식으로 의도한 것처럼 만든다." }, points: { therizinosaurus: 2, brachiosaurus: 1 } },
+          { text: { en: "Figure out what happened and prevent round two.", ko: "원인을 파악하고 2차 사고를 막는다." }, points: { plesiosaurus: 2, velociraptor: 1 } }
+        ]
+      },
+      {
+        text: {
+          en: "Your ideal weekend plan has one clear requirement:",
+          ko: "이상적인 주말 계획에 꼭 필요한 한 가지는?"
+        },
+        answers: [
+          { text: { en: "A new place, strange menu, or tiny mystery.", ko: "새로운 장소, 낯선 메뉴, 작은 미스터리." }, points: { spinosaurus: 2, therizinosaurus: 1 } },
+          { text: { en: "People I like and enough time to talk.", ko: "좋아하는 사람들과 충분히 이야기할 시간." }, points: { brachiosaurus: 2, parasaurolophus: 1 } },
+          { text: { en: "A challenge I can absolutely crush.", ko: "제대로 이겨 보고 싶은 도전." }, points: { pachycephalosaurus: 2, velociraptor: 1 } },
+          { text: { en: "Room to breathe and no aggressive schedule.", ko: "숨 쉴 여유와 빡빡하지 않은 일정." }, points: { diplodocus: 2, plesiosaurus: 1 } }
+        ]
+      },
+      {
+        text: {
+          en: "In a group chat, your most common contribution is:",
+          ko: "단체 채팅방에서 당신이 가장 자주 하는 일은?"
+        },
+        answers: [
+          { text: { en: "The clean plan everyone secretly needed.", ko: "모두에게 필요했던 깔끔한 계획을 정리한다." }, points: { velociraptor: 2, trex: 1 } },
+          { text: { en: "A perfectly timed joke or reaction.", ko: "타이밍 좋은 농담이나 리액션을 던진다." }, points: { parasaurolophus: 2, therizinosaurus: 1 } },
+          { text: { en: "Checking that nobody got left out.", ko: "누가 빠지거나 서운하지 않은지 챙긴다." }, points: { brachiosaurus: 2, triceratops: 1 } },
+          { text: { en: "A calm summary after 47 confusing messages.", ko: "혼란스러운 메시지 뒤에 차분히 요약한다." }, points: { plesiosaurus: 2, diplodocus: 1 } }
+        ]
+      },
+      {
+        text: {
+          en: "Pick the compliment that would secretly delight you most.",
+          ko: "들으면 은근히 가장 기분 좋을 칭찬을 고르세요."
+        },
+        answers: [
+          { text: { en: "You make things feel possible.", ko: "너랑 있으면 뭔가 가능해질 것 같아." }, points: { trex: 2, pachycephalosaurus: 1 } },
+          { text: { en: "You are weird in the best possible way.", ko: "너는 좋은 의미로 정말 독특해." }, points: { therizinosaurus: 2, spinosaurus: 1 } },
+          { text: { en: "You make people feel safe.", ko: "너는 사람을 편안하고 안전하게 해." }, points: { triceratops: 2, brachiosaurus: 1 } },
+          { text: { en: "You notice what others miss.", ko: "너는 남들이 놓치는 걸 잘 봐." }, points: { plesiosaurus: 2, velociraptor: 1 } }
+        ]
+      }
+    ];
+
+    let currentLanguage = "en";
+    let currentQuestionIndex = 0;
+    let selectedAnswers = Array(questions.length).fill(null);
+
+    const languageScreen = document.getElementById("languageScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const bannerLabel = document.getElementById("bannerLabel");
+    const progressText = document.getElementById("progressText");
+    const meterFill = document.getElementById("meterFill");
+    const quizEyebrow = document.getElementById("quizEyebrow");
+    const questionText = document.getElementById("questionText");
+    const answersElement = document.getElementById("answers");
+    const backButton = document.getElementById("backButton");
+    const nextButton = document.getElementById("nextButton");
+    const resultEyebrow = document.getElementById("resultEyebrow");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultSubtitle = document.getElementById("resultSubtitle");
+    const adjectivesElement = document.getElementById("adjectives");
+    const description = document.getElementById("description");
+    const compatTitle = document.getElementById("compatTitle");
+    const compatReason = document.getElementById("compatReason");
+    const resultImage = document.getElementById("resultImage");
+    const imageCredit = document.getElementById("imageCredit");
+    const restartButton = document.getElementById("restartButton");
+
+    document.querySelectorAll("[data-lang]").forEach((button) => {
+      button.addEventListener("click", () => {
+        currentLanguage = button.dataset.lang;
+        currentQuestionIndex = 0;
+        selectedAnswers = Array(questions.length).fill(null);
+        showQuiz();
+      });
+    });
+
+    backButton.addEventListener("click", () => {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    nextButton.addEventListener("click", () => {
+      if (selectedAnswers[currentQuestionIndex] === null) return;
+
+      if (currentQuestionIndex === questions.length - 1) {
+        showResult();
+        return;
+      }
+
+      currentQuestionIndex += 1;
+      renderQuestion();
+    });
+
+    restartButton.addEventListener("click", () => {
+      selectedAnswers = Array(questions.length).fill(null);
+      currentQuestionIndex = 0;
+      resultScreen.classList.add("hidden");
+      languageScreen.classList.remove("hidden");
+    });
+
+    function showQuiz() {
+      languageScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderChromeText();
+      renderQuestion();
+    }
+
+    function renderChromeText() {
+      const text = appText[currentLanguage];
+      bannerLabel.textContent = text.banner;
+      quizEyebrow.textContent = text.quizLabel;
+      backButton.textContent = text.back;
+      restartButton.textContent = text.restart;
+    }
+
+    function renderQuestion() {
+      const text = appText[currentLanguage];
+      const question = questions[currentQuestionIndex];
+      const selectedAnswer = selectedAnswers[currentQuestionIndex];
+      const isLastQuestion = currentQuestionIndex === questions.length - 1;
+
+      progressText.textContent = text.progress(currentQuestionIndex + 1, questions.length);
+      meterFill.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+      questionText.textContent = question.text[currentLanguage];
+      backButton.disabled = currentQuestionIndex === 0;
+      nextButton.disabled = selectedAnswer === null;
+      nextButton.textContent = isLastQuestion ? text.seeResult : text.next;
+
+      answersElement.innerHTML = "";
+      question.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.textContent = answer.text[currentLanguage];
+        button.setAttribute("aria-pressed", selectedAnswer === index ? "true" : "false");
+
+        if (selectedAnswer === index) {
+          button.classList.add("selected");
+        }
+
+        button.addEventListener("click", () => {
+          selectedAnswers[currentQuestionIndex] = index;
+          renderQuestion();
+        });
+
+        answersElement.appendChild(button);
+      });
+    }
+
+    function showResult() {
+      const resultKey = calculateWinner();
+      const result = dinosaurs[resultKey];
+      const compatible = dinosaurs[result.compatible];
+      const text = appText[currentLanguage];
+
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      resultEyebrow.textContent = text.resultLabel;
+      resultTitle.textContent = `${result.name} / ${result.koreanName}`;
+      resultSubtitle.textContent = `${result.archetype.en} / ${result.archetype.ko}`;
+      description.textContent = result.description[currentLanguage];
+      compatTitle.textContent = `${text.mostCompatible} ${compatible.name} / ${compatible.koreanName}`;
+      compatReason.textContent = `${text.whyItWorks} ${result.compatibility[currentLanguage]}`;
+      resultImage.src = result.image;
+      resultImage.alt = `${result.name} dinosaur illustration`;
+      imageCredit.innerHTML = `<a href="${result.imageCredit.url}" target="_blank" rel="noopener">${result.imageCredit.text}</a>`;
+
+      adjectivesElement.innerHTML = "";
+      result.adjectives[currentLanguage].forEach((adjective) => {
+        const item = document.createElement("li");
+        item.textContent = adjective;
+        adjectivesElement.appendChild(item);
+      });
+    }
+
+    function calculateWinner() {
+      const scores = {};
+      DINO_ORDER.forEach((key) => {
+        scores[key] = 0;
+      });
+
+      selectedAnswers.forEach((answerIndex, questionIndex) => {
+        const answer = questions[questionIndex].answers[answerIndex];
+        Object.entries(answer.points).forEach(([dinosaur, points]) => {
+          scores[dinosaur] += points;
+        });
+      });
+
+      // Tie-break rule: the first dinosaur in DINO_ORDER wins when scores match.
+      return DINO_ORDER.reduce((winner, dinosaur) => {
+        return scores[dinosaur] > scores[winner] ? dinosaur : winner;
+      }, DINO_ORDER[0]);
+    }
+  </script>
+</body>
+</html>
